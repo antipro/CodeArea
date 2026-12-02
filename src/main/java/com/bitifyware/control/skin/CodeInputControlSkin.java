@@ -308,8 +308,7 @@ public abstract class CodeInputControlSkin<T extends CodeInputControl> extends S
                         return new Point2D(0, 0);
                     }
                     // Don't use imstart here because it isn't initialized yet.
-                    Rectangle2D characterBounds = getCharacterBounds(control.getSelection().getStart() + offset);
-                    Point2D p = control.localToScene(characterBounds.getMinX(), characterBounds.getMaxY());
+                    Point2D p = getCharacterSceneLocation(control.getSelection().getStart() + offset);
                     return new Point2D(window.getX() + scene.getX() + p.getX(),
                             window.getY() + scene.getY() + p.getY());
                 }
@@ -685,6 +684,21 @@ public abstract class CodeInputControlSkin<T extends CodeInputControl> extends S
      * @return the bounds of the character at a given index
      */
     public Rectangle2D getCharacterBounds(int index) { return null; }
+
+    /**
+     * Returns the scene-space anchor point (bottom-left) for the character at
+     * the given index, used for positioning the IME candidate window.
+     *
+     * @param index the character index
+     * @return the anchor point in scene coordinates
+     */
+    protected Point2D getCharacterSceneLocation(int index) {
+        Rectangle2D characterBounds = getCharacterBounds(index);
+        if (characterBounds == null) {
+            return new Point2D(0, 0);
+        }
+        return getSkinnable().localToScene(characterBounds.getMinX(), characterBounds.getMaxY());
+    }
 
     /**
      * Ensures that the character at a given index is visible.

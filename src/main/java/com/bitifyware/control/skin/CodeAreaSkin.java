@@ -1628,6 +1628,23 @@ public class CodeAreaSkin extends CodeInputControlSkin<CodeArea> {
     }
 
     /** {@inheritDoc} */
+    @Override protected Point2D getCharacterSceneLocation(int index) {
+        Rectangle2D bounds = getCharacterBounds(index);
+        if (contentView.getScene() != null) {
+            // getCharacterBounds() returns contentView coordinates minus scrollLeft/scrollTop.
+            // Mapping back into contentView's local space lets localToScene() apply the
+            // scroll viewport translation, gutter width, and container insets accurately.
+            Point2D scenePoint = contentView.localToScene(
+                    bounds.getMinX() + codeArea.getScrollLeft(),
+                    bounds.getMaxY() + codeArea.getScrollTop());
+            if (scenePoint != null) {
+                return scenePoint;
+            }
+        }
+        return super.getCharacterSceneLocation(index);
+    }
+
+    /** {@inheritDoc} */
     @Override protected void scrollCharacterToVisible(final int index) {
         // TODO We queue a callback because when characters are added or
         // removed the bounds are not immediately updated; is this really
