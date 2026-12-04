@@ -693,7 +693,10 @@ public class CodeAreaSkin extends CodeInputControlSkin<CodeArea> {
      * @return a {@code HitInfo} object describing the index and forward bias.
      */
     public GlobalHitInfo getIndex(double x, double y) {
-        if (geometryDirty || paragraphsDirty) updateViewport();
+        if (geometryDirty || paragraphsDirty || contentView.isNeedsLayout()) {
+            updateViewport();
+            contentView.layoutChildren();
+        }
         // adjust the event to be in the same coordinate space as the
         // text content of the textInputControl
 //        Text textNode = getTextNode(x, y);
@@ -1528,7 +1531,10 @@ public class CodeAreaSkin extends CodeInputControlSkin<CodeArea> {
         // lookup below.
         index = Math.max(0, Math.min(index, codeArea.getLength()));
 
-        if (geometryDirty || paragraphsDirty) updateViewport();
+        if (geometryDirty || paragraphsDirty || contentView.isNeedsLayout()) {
+            updateViewport();
+            contentView.layoutChildren();
+        }
         if (index < firstParagraphOffset() || index >= visibleEndOffset()) {
             int paragraph = paragraphViewport.atPosition(index);
             return new Rectangle2D(contentView.snappedLeftInset() - codeArea.getScrollLeft(),
